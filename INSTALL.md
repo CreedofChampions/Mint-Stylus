@@ -5,8 +5,8 @@ A free, open-source markdown editor with AI built in — a fork of **Zettlr**.
 
 <!-- edited by AI from here -->
 ## Windows (fastest)
-1. Download: **https://nibblet.net/downloads/mint-stylus/MintStylus-4.8.7-x64.exe** (~144 MB)
-2. Run **MintStylus-4.8.7-x64.exe**.
+1. Download: **https://nibblet.net/downloads/mint-stylus/MintStylus-4.8.8-x64.exe** (~144 MB)
+2. Run **MintStylus-4.8.8-x64.exe**.
 3. SmartScreen may warn "unknown publisher" (it's self-signed) → **More info → Run anyway**.
 4. Installs per-user, no admin. Coexists with Zettlr (separate app + data).
 
@@ -21,9 +21,9 @@ That's it — it detects Apple Silicon vs Intel, installs to **/Applications**, 
 Terminal installs skip macOS quarantine, so there are **no Gatekeeper warnings**.
 
 **Manual download** (if you prefer): grab
-[MintStylus-4.8.7-mac-arm64.zip](https://nibblet.net/downloads/mint-stylus/MintStylus-4.8.7-mac-arm64.zip)
+[MintStylus-4.8.8-mac-arm64.zip](https://nibblet.net/downloads/mint-stylus/MintStylus-4.8.8-mac-arm64.zip)
 (Apple Silicon) or
-[MintStylus-4.8.7-mac-x64.zip](https://nibblet.net/downloads/mint-stylus/MintStylus-4.8.7-mac-x64.zip)
+[MintStylus-4.8.8-mac-x64.zip](https://nibblet.net/downloads/mint-stylus/MintStylus-4.8.8-mac-x64.zip)
 (Intel), unzip, drag **Mint Stylus.app** to Applications. Because browser downloads are
 quarantined and the app is ad-hoc signed (not notarized), macOS will warn on first open:
 **System Settings → Privacy & Security → "Open Anyway"** (one time only). Or clear the flag in
