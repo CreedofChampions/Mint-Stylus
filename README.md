@@ -67,6 +67,11 @@ ad-hoc signed rather than notarized. See [`INSTALL.md`](INSTALL.md).
 
 ## Build from source
 
+Prebuilt downloads do not require Node.js or Yarn. For source builds, use
+Node.js 22.23.5 and the project's Yarn 4.11.0 via Corepack to match the
+[passing lint, type checks and unit tests](https://github.com/CreedofChampions/Mint-Stylus/actions/runs/49344958898).
+The pinned Electron tools do not support Node.js 20.
+
 ```bash
 corepack enable                 # yarn 4 (or prefix commands with `corepack`)
 corepack yarn install
