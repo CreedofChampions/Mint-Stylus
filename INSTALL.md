@@ -47,8 +47,9 @@ Checksums: [SHA256SUMS-mac.txt](https://nibblet.net/downloads/mint-stylus/SHA256
 - **Thinking:** a global reasoning-effort dial.
 
 ## Linux (build from source)
-Needs Node 20+, `corepack enable` (yarn 4), and a C++ toolchain.
-`corepack yarn install` then `corepack yarn package:linux-x64`.
+Use a C++ toolchain and the [tested source-build versions](./README.md#build-from-source):
+Node.js 22.23.5 and Yarn 4.11.0 via Corepack. For Linux x64, run
+`corepack enable`, `corepack yarn install`, then `corepack yarn package:linux-x64`.
 
 ## Changelog
 See [`CHANGELOG-MintStylus.md`](./CHANGELOG-MintStylus.md) — or
