@@ -1,5 +1,5 @@
 // Read-only checks for the fork's desktop packages. Never run a build script.
-const { readFileSync, lstatSync } = require('node:fs')
+const { readFileSync, lstatSync, openSync, readSync, closeSync } = require('node:fs')
 const { join } = require('node:path')
 const { parse } = require('yaml')
 const semver = require('semver')
@@ -20,7 +20,43 @@ function readInputs () {
   }
 }
 
-function preflight (target, { pkg, builder, guide }, checkFile = false) {
+// Inspect only fixed-size headers, never the certificate contents. A missing
+// table rules out an embedded signature; its presence proves no trust.
+// https://learn.microsoft.com/windows/win32/debug/pe-format#optional-header-data-directories-image-only
+function hasCertificateTable (filename, size) {
+  const fd = openSync(filename, 'r')
+  const read = (position, length) => {
+    if (position + length > size) return null
+    const bytes = Buffer.alloc(length)
+    return readSync(fd, bytes, 0, length, position) === length ? bytes : null
+  }
+  try {
+    const dos = read(0, 64)
+    if (dos?.readUInt16LE(0) !== 0x5a4d) return false
+    const offset = dos.readUInt32LE(60)
+    const pe = read(offset, 26)
+    if (offset < 64 || pe?.readUInt32LE(0) !== 0x4550) return false
+
+    // NSIS can use PE32 even when the packaged app is PE32+.
+    const magic = pe.readUInt16LE(24)
+    const directories = magic === 0x10b ? 96 : magic === 0x20b ? 112 : 0
+    const headerSize = pe.readUInt16LE(20)
+    if (!directories || headerSize < directories + 5 * 8) return false
+    const optional = read(offset + 24, directories + 5 * 8)
+    if (!optional || optional.readUInt32LE(directories - 4) < 5) return false
+
+    // The fifth data directory uses an absolute file offset, not an RVA.
+    const start = optional.readUInt32LE(directories + 32)
+    const length = optional.readUInt32LE(directories + 36)
+    const endOfHeaders = offset + 24 + headerSize + pe.readUInt16LE(6) * 40
+    return start >= endOfHeaders && start % 8 === 0 &&
+      length > 8 && length % 8 === 0 && start + length <= size
+  } finally {
+    closeSync(fd)
+  }
+}
+
+function preflight (target, { pkg, builder, guide }, checkFile = false, directory = root) {
   if (!Object.hasOwn(targets, target)) throw new Error('Choose win-x64, mac-x64 or mac-arm.')
   const { platform, arch, format, ext } = targets[target]
   const { version, scripts } = pkg
@@ -53,8 +89,15 @@ function preflight (target, { pkg, builder, guide }, checkFile = false) {
     errors.push('Use a version newer than the downloads documented in INSTALL.md before sharing a new build.')
   }
   if (checkFile) {
-    const file = lstatSync(join(root, output), { throwIfNoEntry: false })
-    if (!file?.isFile() || file.size === 0) errors.push(`Missing or empty regular file: ${output}`)
+    for (const name of windows ? [output, `${app}/Mint Stylus.exe`] : [output]) {
+      const filename = join(directory, name)
+      const file = lstatSync(filename, { throwIfNoEntry: false })
+      if (!file?.isFile() || file.size === 0) {
+        errors.push(`Missing or empty regular file: ${name}`)
+      } else if (windows && !hasCertificateTable(filename, file.size)) {
+        errors.push(`Missing or malformed embedded signature table: ${name}`)
+      }
+    }
   }
   return { output, native, errors }
 }
@@ -68,6 +111,9 @@ if (require.main === module) {
     const result = preflight(target, readInputs(), flag === '--check-output')
     console.log('Local checks only. No builds, uploads or live download verification.')
     console.log(result.native)
+    if (flag && target === 'win-x64') {
+      console.log('Header check only. Verify the installer and installed app signatures and publisher separately on Windows.')
+    }
     console.log('Expected:', result.output)
     if (result.errors.length === 0) console.log(flag ? 'Configuration and file presence checked.' : 'Configuration checked; file not inspected.')
     for (const error of result.errors) console.error(error)
