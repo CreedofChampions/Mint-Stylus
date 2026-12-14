@@ -88,7 +88,11 @@ This read-only check uses the fork's package scripts and builder settings.
 Run it before changing the download links: a version already listed in
 `INSTALL.md` should not be reused for a new build. The command reports the
 expected local filename and native prerequisites. Add `--check-output` after
-packaging to check for a nonempty regular file at that exact path.
+packaging to check for a nonempty regular file at that exact path. For
+Windows, keep the packaged app in `out/` alongside the installer in `release/`.
+The check rejects missing or malformed certificate table references in
+either EXE. It reads only the headers. Verify the installer and the installed
+app separately on Windows for valid signatures and the expected publisher.
 
 This does not validate the installer contents, check the live site, run a
 workflow or publish anything. The inherited Build workflow expects Zettlr
