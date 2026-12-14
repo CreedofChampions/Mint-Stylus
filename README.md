@@ -80,6 +80,20 @@ corepack yarn release:win-x64   # NSIS installer -> release/
 macOS builds can be cross-packaged from Linux/WSL — set
 `MINT_STYLUS_SKIP_REBUILD=1` and use `package:mac-arm` / `package:mac-x64`.
 
+### Check a new desktop package
+
+After `corepack yarn install --immutable`, run
+`node scripts/mint-package-preflight.js win-x64` (or `mac-x64` / `mac-arm`).
+This read-only check uses the fork's package scripts and builder settings.
+Run it before changing the download links: a version already listed in
+`INSTALL.md` should not be reused for a new build. The command reports the
+expected local filename and native prerequisites. Add `--check-output` after
+packaging to check for a nonempty regular file at that exact path.
+
+This does not validate the installer contents, check the live site, run a
+workflow or publish anything. The inherited Build workflow expects Zettlr
+filenames. A local macOS DMG is not the ZIP offered on the download page.
+
 ## Repository layout
 
 This repository is the single source of truth for Mint Stylus.
