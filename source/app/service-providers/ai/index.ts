@@ -635,7 +635,7 @@ export default class AIProvider extends ProviderContract {
         baseURL,
         apiKey,
         model,
-        messages: [ { role: 'user', content: 'ping' } ],
+        messages: [{ role: 'user', content: 'ping' }],
         stream: false,
         extraHeaders: this._extraHeaders(provider),
         maxTokens: 1
@@ -675,14 +675,14 @@ export default class AIProvider extends ProviderContract {
     // The last user turn is the "user" content buildMessages expects; earlier
     // conversation turns are preserved by prepending them after the style/system
     // preamble.
-    const lastUserIndex = [ ...conversation ].reverse().findIndex(m => m.role === 'user')
+    const lastUserIndex = [...conversation].reverse().findIndex(m => m.role === 'user')
     const userContent = lastUserIndex === -1
       ? ''
       : conversation[conversation.length - 1 - lastUserIndex].content
 
     // Fold the caller's own system prompts and the explicit payload.system into
     // one system string so nothing is lost.
-    const systemParts = [ ...priorSystem ]
+    const systemParts = [...priorSystem]
     if (typeof payload.system === 'string' && payload.system.trim().length > 0) {
       systemParts.push(payload.system.trim())
     }
@@ -714,7 +714,7 @@ export default class AIProvider extends ProviderContract {
     const searchContext = payload.disableSearch === true
       ? undefined
       : await this._maybeBuildSearchContext(conversation)
-    const searchSystem = searchContext !== undefined ? [ searchContext ] : []
+    const searchSystem = searchContext !== undefined ? [searchContext] : []
 
     // Inject the selected extra-context source (a local folder group or an MCP
     // server) as a system message. Off (source 'none') → nothing. Never throws.
@@ -722,7 +722,7 @@ export default class AIProvider extends ProviderContract {
     // the last user turn as the retrieval query, so a huge composed turn never
     // becomes the folder/MCP search query.
     const extraContext = await this._maybeBuildContextSource(conversation, payload.contextQuery)
-    const contextSystem = extraContext !== undefined ? [ extraContext ] : []
+    const contextSystem = extraContext !== undefined ? [extraContext] : []
 
     return [ ...preambleSystem, ...contextSystem, ...searchSystem, ...earlierTurns, ...finalUser ]
   }
@@ -866,7 +866,7 @@ export default class AIProvider extends ProviderContract {
    */
   private async _maybeBuildSearchContext (messages: ChatMessage[]): Promise<ChatMessage | undefined> {
     // Only consider the latest user turn (search is per-turn, not per-history).
-    const lastUser = [ ...messages ].reverse().find(m => m.role === 'user')
+    const lastUser = [...messages].reverse().find(m => m.role === 'user')
     const query = typeof lastUser?.content === 'string' ? lastUser.content.trim() : ''
     if (query.length === 0 || !this._mentionsSearch(query)) {
       return undefined
@@ -938,7 +938,7 @@ export default class AIProvider extends ProviderContract {
       return undefined
     }
 
-    const lastUser = [ ...messages ].reverse().find(m => m.role === 'user')
+    const lastUser = [...messages].reverse().find(m => m.role === 'user')
     const query = typeof queryOverride === 'string' && queryOverride.trim().length > 0
       ? queryOverride.trim()
       : (typeof lastUser?.content === 'string' ? lastUser.content.trim() : '')
@@ -996,7 +996,7 @@ export default class AIProvider extends ProviderContract {
     try {
       const options = {
         title: 'Choose a folder to use as AI context',
-        properties: [ 'openDirectory' as const ]
+        properties: ['openDirectory' as const]
       }
       // Attach the dialog to the calling window so it stays modal/foreground
       // (a parent-less dialog can open behind the app window on Windows). Mirrors
