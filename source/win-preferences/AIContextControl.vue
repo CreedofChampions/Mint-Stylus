@@ -16,8 +16,22 @@
         v-on:blur="saveFolder"
       >
       <button type="button" class="ai-context-btn" v-on:click="pickFolder">{{ chooseLabel }}</button>
-      <button type="button" class="ai-context-btn" v-bind:disabled="testing || folder.trim() === ''" v-on:click="testFolder">{{ testLabel }}</button>
-      <button type="button" class="ai-context-btn" v-bind:disabled="folder.trim() === ''" v-on:click="clearFolder">{{ clearLabel }}</button>
+      <button
+        type="button"
+        class="ai-context-btn"
+        v-bind:disabled="testing || folder.trim() === ''"
+        v-on:click="testFolder"
+      >
+        {{ testLabel }}
+      </button>
+      <button
+        type="button"
+        class="ai-context-btn"
+        v-bind:disabled="folder.trim() === ''"
+        v-on:click="clearFolder"
+      >
+        {{ clearLabel }}
+      </button>
     </div>
 
     <!-- MCP server -->
@@ -33,8 +47,22 @@
         v-on:change="saveMcp"
         v-on:blur="saveMcp"
       >
-      <button type="button" class="ai-context-btn" v-bind:disabled="testing || mcpUrl.trim() === ''" v-on:click="testMcp">{{ testLabel }}</button>
-      <button type="button" class="ai-context-btn" v-bind:disabled="mcpUrl.trim() === ''" v-on:click="clearMcp">{{ clearLabel }}</button>
+      <button
+        type="button"
+        class="ai-context-btn"
+        v-bind:disabled="testing || mcpUrl.trim() === ''"
+        v-on:click="testMcp"
+      >
+        {{ testLabel }}
+      </button>
+      <button
+        type="button"
+        class="ai-context-btn"
+        v-bind:disabled="mcpUrl.trim() === ''"
+        v-on:click="clearMcp"
+      >
+        {{ clearLabel }}
+      </button>
     </div>
     <p class="ai-context-hint">{{ mcpHint }}</p>
 

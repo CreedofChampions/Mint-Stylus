@@ -19,7 +19,7 @@
  * END HEADER
  */
 
-import { promises as fs } from 'fs'
+import { promises as fs, type Dirent } from 'fs'
 import path from 'path'
 
 export interface FolderContextResult {
@@ -92,11 +92,11 @@ async function readTextBounded (file: string, maxBytes: number): Promise<string>
  */
 async function collectTextFiles (dir: string, limit: number): Promise<string[]> {
   const found: string[] = []
-  const stack: string[] = [ dir ]
+  const stack: string[] = [dir]
 
   while (stack.length > 0 && found.length < limit) {
     const current = stack.pop() as string
-    let entries: any[]
+    let entries: Dirent[]
     try {
       entries = await fs.readdir(current, { withFileTypes: true })
     } catch {
@@ -242,7 +242,7 @@ export async function buildFolderContext (
   const chosen = scored.slice(0, maxFiles)
 
   const header = `Additional context retrieved from your folder group (${path.basename(trimmed)}) for this query. Use it when relevant and cite file names:`
-  const parts: string[] = [ header ]
+  const parts: string[] = [header]
   let used = 0
   let budget = maxChars - header.length
   for (const item of chosen) {

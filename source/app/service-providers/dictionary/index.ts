@@ -58,7 +58,7 @@ export default class DictionaryProvider extends ProviderContract {
     // Path to the user dictionary
     this._userDictionaryPath = path.join(app.getPath('userData'), 'user.dic')
     // The user dictionary
-    this._userDictionary = ['Mint', 'Stylus']
+    this._userDictionary = [ 'Mint', 'Stylus' ]
 
     this._cachedAutocorrect = []
 
