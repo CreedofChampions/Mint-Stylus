@@ -99,18 +99,18 @@ module.exports = {
       // build was based off on.
       process.env.GIT_COMMIT_HASH = await getGitHash()
 
-      // <!-- edited by AI from here --> The static `extraResource` below is
-      // gated on the HOST platform (process.platform), which drops the macOS
-      // icon resources when cross-packaging a darwin build from Linux/Windows.
-      // Add them here based on the TARGET platform instead (guarded so a
-      // native macOS build doesn't push them twice). NOTE: Assets.car is
-      // deliberately NOT bundled — it is upstream Zettlr's Liquid Glass icon,
-      // which is not rebranded; without it macOS falls back to the Mint
-      // Stylus icon.icns everywhere.
-      if (targetPlatform === 'darwin' && process.platform !== 'darwin') {
-        forgeConfig.packagerConfig.extraResource.push(
-          path.join(__dirname, 'resources/icons/icon.code.icns')
-        )
+      // <!-- edited by AI from here --> Refresh only the files
+      // managed by this hook, keeping extra resources supplied by other hooks.
+      // Leave out the upstream Assets.car. Mint Stylus uses its own icon.icns.
+      const codeIcon = path.join(__dirname, 'resources/icons/icon.code.icns')
+      const pandoc = path.join(__dirname, 'resources/pandoc')
+      const pandocExe = `${pandoc}.exe`
+      const managed = [ codeIcon, pandoc, pandocExe ]
+      const { extraResource = [] } = forgeConfig.packagerConfig
+      const resources = [ extraResource ].flat().filter(file => !managed.includes(path.resolve(file)))
+      forgeConfig.packagerConfig.extraResource = resources
+      if (targetPlatform === 'darwin') {
+        resources.push(codeIcon)
       }
 
       // Second, we need to make sure we can bundle Pandoc.
@@ -136,9 +136,8 @@ module.exports = {
           await downloadPandoc('win32', 'x64')
         }
 
-        await fs.copyFile(path.join(__dirname, './resources/pandoc-win32-x64.exe'), path.join(__dirname, './resources/pandoc.exe'))
-
-        forgeConfig.packagerConfig.extraResource.push(path.join(__dirname, './resources/pandoc.exe'))
+        await fs.copyFile(path.join(__dirname, './resources/pandoc-win32-x64.exe'), pandocExe)
+        resources.push(pandocExe)
       } else if (supportsPandoc && (isMacOS || isLinux)) {
         // Download Pandoc either for macOS or Linux ...
         const platform = isMacOS ? 'darwin' : 'linux'
@@ -150,9 +149,8 @@ module.exports = {
           await downloadPandoc(platform, arch)
         }
 
-        await fs.copyFile(path.join(__dirname, `./resources/pandoc-${platform}-${arch}`), path.join(__dirname, './resources/pandoc'))
-
-        forgeConfig.packagerConfig.extraResource.push(path.join(__dirname, './resources/pandoc'))
+        await fs.copyFile(path.join(__dirname, `./resources/pandoc-${platform}-${arch}`), pandoc)
+        resources.push(pandoc)
       } else {
         // If someone is building this on an unsupported platform, drop a warning.
         console.log(`\nBuilding for an unsupported platform/arch-combination ${targetPlatform}/${targetArch} - not bundling Pandoc.`)
@@ -260,14 +258,8 @@ module.exports = {
           teamId: process.env.APPLE_TEAM_ID
         }
       : false,
-    // On macOS, we need to provide the app icon so that it gets copied into the
-    // resources directory. After the `generateAssets` step, this will also
-    // include the Pandoc binary (this is why we cannot leave `extraResource`
-    // undefined).
-    extraResource: process.platform === 'darwin' ? [
-      'resources/icons/icon.code.icns',
-      'resources/icons/Assets.car' // Contains the new Liquid Glass app icon
-    ] : []
+    // generateAssets adds resources for the target, not the machine building it.
+    extraResource: []
   },
   plugins: [
     {
