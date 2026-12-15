@@ -100,7 +100,7 @@ jobs:
       - name: Clone repository (${{ github.ref_name }} branch)
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.sha }}
           fetch-depth: 0 # Required for the tag verification step.
       - name: Enable Yarn 4.x
         run: corepack enable
@@ -135,7 +135,7 @@ jobs:
       - name: Checkout branch ${{ github.ref_name }}
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.sha }}
       - name: Setup NodeJS ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v6
         with:
@@ -194,7 +194,7 @@ jobs:
       - name: Checkout branch ${{ github.ref_name }}
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.sha }}
       - name: Enable Yarn 4.x
         run: corepack enable
       - name: Setup NodeJS ${{ env.NODE_VERSION }}
@@ -247,7 +247,7 @@ jobs:
       - name: Checkout branch ${{ github.ref_name }}
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.sha }}
       - name: Enable Yarn 4.x
         run: corepack enable
       - name: Setup NodeJS ${{ env.NODE_VERSION }}
@@ -308,7 +308,7 @@ jobs:
       - name: Checkout branch ${{ github.ref_name }}
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.sha }}
       - name: Enable Yarn 4.x
         run: corepack enable
       - name: Setup NodeJS ${{ env.NODE_VERSION }}
@@ -361,7 +361,7 @@ jobs:
       - name: Checkout branch ${{ github.ref_name }}
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.sha }}
       - name: Enable Yarn 4.x
         run: corepack enable
       - name: Setup NodeJS ${{ env.NODE_VERSION }}
@@ -422,6 +422,8 @@ jobs:
     steps:
       - name: Checkout branch ${{ github.ref_name }}
         uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
       - name: Enable Yarn 4.x
         run: corepack enable
       - name: Setup NodeJS ${{ env.NODE_VERSION }}
@@ -505,6 +507,25 @@ jobs:
           REMOTE_HOST: ${{ secrets.NIGHTLY_REMOTE_HOST }}
           REMOTE_USER: ${{ secrets.NIGHTLY_REMOTE_USER }}
           TARGET: ${{ secrets.NIGHTLY_TARGET }}
+      # A tag can appear after the early version check, while installers build.
+      # GitHub ignores target_commitish when the tag already exists.
+      - name: Confirm the release tag is still unused
+        if: ${{ github.ref_name == env.RELEASE_BRANCH || github.ref_name == env.RC_BRANCH }}
+        env:
+          RELEASE_TAG: v${{ env.version }}
+        run: |
+          tag_ref="refs/tags/$RELEASE_TAG"
+          git check-ref-format "$tag_ref"
+          if git ls-remote --exit-code --refs origin "$tag_ref" >/dev/null; then
+            echo "::error::Release tag $RELEASE_TAG already exists; refusing to attach installers."
+            exit 1
+          else
+            status=$?
+            if [ "$status" -ne 2 ]; then
+              echo "::error::Could not check release tag $RELEASE_TAG on origin."
+              exit "$status"
+            fi
+          fi
       # OTHERWISE: Create a new release draft
       - name: Create release draft
         if: ${{ github.ref_name == env.RELEASE_BRANCH || github.ref_name == env.RC_BRANCH }}
@@ -514,6 +535,7 @@ jobs:
         with:
           # Populate the inputs of the release we already know
           tag_name: v${{ env.version }}
+          target_commitish: ${{ github.sha }}
           name: Release v${{ env.version }}
           body: If you can read this, we have forgotten to fill in the changelog. Sorry!
           draft: true # Always create as draft, so that we can populate the remaining values easily

@@ -23,8 +23,8 @@ jobs:
     steps:
     - uses: actions/checkout@v6
       with:
-        # Always fetch the branch that triggered the event (develop or master)
-        ref: ${{ github.ref }}
+        # Check the exact commit that triggered the event.
+        ref: ${{ github.sha }}
     - name: Enable Yarn 4.x
       run: corepack enable
     - name: Setup NodeJS ${{ env.NODE_VERSION }}
