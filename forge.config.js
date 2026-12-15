@@ -94,6 +94,10 @@ module.exports = {
       // variable that is then accessible by the webpack process so that we can
       // either include or not include fsevents for macOS platforms.
       process.env.BUNDLE_FSEVENTS = (targetPlatform === 'darwin') ? '1' : '0'
+      if (targetPlatform === 'linux') {
+        // AppImage consumes Forge's prepackaged app without renaming the binary.
+        forgeConfig.packagerConfig.executableName = 'MintStylus'
+      }
 
       // This will be baked into the binary so that we know which commit this
       // build was based off on.
@@ -322,7 +326,7 @@ module.exports = {
       config: {
         options: {
           name: 'zettlr',
-          bin: 'Zettlr', // See packagerConfig.name property,
+          bin: 'MintStylus', // Linux executable shared with the AppImage builder.
           categories: [ 'Office', 'Education', 'Science' ],
           section: 'editors',
           // size: 500, // NOTE: Estimate, need to refine
@@ -344,7 +348,7 @@ module.exports = {
       config: {
         options: {
           name: 'zettlr',
-          bin: 'Zettlr', // See packagerConfig.name property,
+          bin: 'MintStylus', // Linux executable shared with the AppImage builder.
           categories: [ 'Office', 'Education', 'Science' ],
           description: 'Your one-stop publication workbench.',
           productDescription: 'Your one-stop publication workbench.',
