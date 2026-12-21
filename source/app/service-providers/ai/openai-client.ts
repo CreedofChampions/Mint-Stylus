@@ -205,15 +205,19 @@ export function parseSSELine (rawLine: string, ndjson = false): ParsedStreamLine
 
   if (ndjson) {
     // Ollama-native: every line is a standalone JSON object.
+    let obj: any
     try {
-      const obj = JSON.parse(line)
-      const delta: string = obj?.message?.content ?? ''
-      const done: boolean = obj?.done === true
-      return { delta, done }
+      obj = JSON.parse(line)
     } catch {
       // A malformed line is skipped rather than crashing the whole stream.
       return { delta: '', done: false }
     }
+    if (typeof obj?.error === 'string') {
+      throw new Error(obj.error.trim() === '' ? 'Unknown streaming error' : obj.error)
+    }
+    const delta: string = obj?.message?.content ?? ''
+    const done: boolean = obj?.done === true
+    return { delta, done }
   }
 
   // SSE comment / keep-alive line (e.g. ': OPENROUTER PROCESSING').
