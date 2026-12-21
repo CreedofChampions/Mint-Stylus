@@ -39,6 +39,7 @@ import {
   validateOpenRouterKey,
   type ChatMessage
 } from './openai-client'
+import { completeChatStream } from './chat-stream-lifecycle'
 import { runSearch, type SearchProvider as WebSearchProvider } from './search'
 import { buildFolderContext } from './context-folder'
 import { buildMcpContext } from './context-mcp'
@@ -799,7 +800,7 @@ export default class AIProvider extends ProviderContract {
     }
 
     try {
-      const text = await chatCompletion({
+      const text = await completeChatStream(controller.signal, async onDelta => await chatCompletion({
         baseURL,
         apiKey,
         model,
@@ -810,20 +811,9 @@ export default class AIProvider extends ProviderContract {
         temperature: payload.temperature,
         maxTokens: payload.maxTokens,
         reasoningEffort: this._resolveReasoningEffort(),
-        onDelta: (delta: string) => { send({ delta }) }
-      })
-
-      send({ done: true, text })
+        onDelta
+      }), send)
       return { id, text }
-    } catch (err: unknown) {
-      const aborted = controller.signal.aborted
-      const message = err instanceof Error ? err.message : String(err)
-      if (aborted) {
-        send({ cancelled: true })
-      } else {
-        send({ error: message })
-      }
-      throw err
     } finally {
       this._inFlight.delete(id)
     }
