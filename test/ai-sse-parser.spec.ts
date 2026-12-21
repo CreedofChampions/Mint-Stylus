@@ -21,7 +21,7 @@
  */
 
 import { parseSSELine, parseSSEStream } from 'source/app/service-providers/ai/openai-client'
-import { strictEqual } from 'assert'
+import { deepStrictEqual, rejects, strictEqual } from 'assert'
 
 /**
  * Wraps a full SSE/NDJSON text payload in the minimal ReadableStream<Uint8Array>
@@ -171,6 +171,24 @@ describe('AIProvider#parseSSEStream()', function () {
   it('should handle an empty / whitespace-only stream without throwing', async function () {
     strictEqual(await collect(''), '')
     strictEqual(await collect('\n\n'), '')
+  })
+
+  it('should report a native Ollama error after partial UTF-8 text', async function () {
+    const deltas: string[] = []
+    const ndjson = [
+      '{"message":{"content":"départ "},"done":false}',
+      '{"error":"échec modèle"}'
+    ].join('\r\n')
+    await rejects(parseSSEStream(streamOf(ndjson, 1), true, delta => { deltas.push(delta) }), { message: 'échec modèle' })
+    deepStrictEqual(deltas, ['départ '])
+  })
+
+  it('should still skip invalid native JSON and use a later valid line', async function () {
+    const ndjson = [
+      '{',
+      '{"message":{"content":"ok"},"done":true}'
+    ].join('\n')
+    strictEqual(await collect(ndjson, true, 1), 'ok')
   })
 
   it('should assemble an Ollama-native NDJSON stream', async function () {
