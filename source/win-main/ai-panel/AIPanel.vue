@@ -33,11 +33,17 @@
             v-for="(option, idx) in options"
             v-bind:key="idx"
             class="ai-summarize-option"
-            v-bind:title="trans('Click to replace the selected text with this summary')"
-            v-on:click="applyOption(option.text)"
+            v-on:click.self="applyOption(option.text)"
           >
-            <span class="option-bullet">•</span>
-            <span class="option-text">{{ option.text }}</span>
+            <button
+              type="button"
+              class="ai-summary-apply"
+              v-bind:title="trans('Click to replace the selected text with this summary')"
+              v-on:click="applyOption(option.text)"
+            >
+              <span class="option-bullet" aria-hidden="true">•</span>
+              <span class="option-text">{{ option.text }}</span>
+            </button>
             <button
               type="button"
               class="ai-copy-btn ai-copy-btn-inline"
@@ -702,6 +708,26 @@ body div#ai-panel {
       border-radius: 4px;
       cursor: pointer;
       transition: background-color 0.15s ease;
+
+      .ai-summary-apply {
+        display: flex;
+        flex: 1 1 auto;
+        min-width: 0;
+        gap: 6px;
+        align-items: flex-start;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: start;
+        cursor: pointer;
+
+        &:focus-visible {
+          outline: 2px solid var(--system-accent-color, currentColor);
+          outline-offset: 2px;
+        }
+      }
 
       .option-bullet {
         flex: 0 0 auto;
